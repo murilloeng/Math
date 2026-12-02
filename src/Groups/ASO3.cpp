@@ -108,6 +108,31 @@ namespace math
 		const double st = transpose ? +1 : -1;
 		return st * V / 2 + (f3 - 2 * f4) / f2 / 2 * (V * T - 2 * T * V) + (f5 - 4 * f6) / f2 / 2 * T * T * M;
 	}
+	Mat3 ASO3::jacobian_inverse_hessian(const Vec3& u, const Vec3& v) const
+	{
+		//data
+		const Vec3 t(m_data);
+		const Mat3 I(Mode::eye);
+		const double tn = t.norm();
+		const double f2 = fn(tn, 2);
+		const double f3 = fn(tn, 3);
+		const double f4 = fn(tn, 4);
+		const double f5 = fn(tn, 5);
+		const double f6 = fn(tn, 6);
+		const double f7 = fn(tn, 7);
+		const double f8 = fn(tn, 8);
+		const double s = u.inner(v);
+		const double q = u.inner(t) * v.inner(t);
+		const double an = (f3 - 2 * f4) / f2 / 2;
+		const double bn = (f5 - 4 * f6) / f2 / 2;
+		const double cn = (9 * f7 - f6 - 24 * f8) / f2 / 2 + 2 * an * bn;
+		const Vec3 p = v.inner(t) * u + u.inner(t) * v;
+		//return
+		return 
+			(q * bn - s * (2 * an + tn * tn * bn)) * I + 
+			(q * cn - s * (4 * bn + tn * tn * cn)) * t.outer(t) + 
+			bn * (t.outer(p) + p.outer(t)) + an * (u.outer(v) + v.outer(u));
+	}
 	Mat3 ASO3::jacobian_inverse_hessian(const Vec3& v, const Vec3& w, bool transpose, bool variable) const
 	{
 		//data
